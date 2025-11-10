@@ -1,0 +1,76 @@
+# Environnements virtuels Python
+venv/
+env/
+ENV/
+.venv/
+.env/
+
+# Fichiers Python compilés
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Fichiers sensibles - Mappings et documents
+*_mapping.json
+mappings.json
+anonymization_mapping.json
+my_mappings.json
+export_mappings.json
+
+# Fichiers de documents (originaux et anonymisés)
+*.txt
+!requirements.txt
+!README*.txt
+
+# Répertoires de documents
+anomymizer_docs/
+anomymizer_source/
+anomymizer_res/
+anomymizer_restored/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# PyCharm
+.idea/
+
+# Spyder
+.spyderproject
+.spyproject
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
