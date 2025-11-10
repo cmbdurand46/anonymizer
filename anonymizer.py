@@ -176,9 +176,10 @@ class TextAnonymizer:
         anonymized_text = text
         for original in sorted(self.forward_mapping.keys(), key=len, reverse=True):
             anonymous = self.forward_mapping[original]
-            # Utiliser des limites de mots pour éviter les remplacements partiels
-            pattern = r'\b' + re.escape(original) + r'\b'
-            anonymized_text = re.sub(pattern, anonymous, anonymized_text, flags=re.IGNORECASE)
+            # Utiliser des limites de mots Unicode-aware pour éviter les remplacements partiels
+            # (?<!\w) = pas de caractère alphanum avant, (?!\w) = pas de caractère alphanum après
+            pattern = r'(?<!\w)' + re.escape(original) + r'(?!\w)'
+            anonymized_text = re.sub(pattern, anonymous, anonymized_text, flags=re.IGNORECASE | re.UNICODE)
         
         # Sauvegarder les mappings
         self.save_mappings()
@@ -196,13 +197,14 @@ class TextAnonymizer:
             Texte avec entités originales restaurées (A)
         """
         deanonymized_text = text
-        
+
         # Remplacer les identifiants anonymes par les originaux
         for anonymous in sorted(self.reverse_mapping.keys(), key=len, reverse=True):
             original = self.reverse_mapping[anonymous]
-            pattern = r'\b' + re.escape(anonymous) + r'\b'
-            deanonymized_text = re.sub(pattern, original, deanonymized_text)
-        
+            # Utiliser des limites de mots Unicode-aware
+            pattern = r'(?<!\w)' + re.escape(anonymous) + r'(?!\w)'
+            deanonymized_text = re.sub(pattern, original, deanonymized_text, flags=re.UNICODE)
+
         return deanonymized_text
     
     def get_mapping_report(self) -> str:

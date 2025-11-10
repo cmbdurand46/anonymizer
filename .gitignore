@@ -46,6 +46,7 @@ anomymizer_docs/
 anomymizer_source/
 anomymizer_res/
 anomymizer_restored/
+# Note: ../documents/ est en dehors du repo et n'est donc jamais tracké par Git
 
 # IDE
 .vscode/

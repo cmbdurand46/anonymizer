@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anonymiseur de Texte</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+            gap: 20px;
+        }
+
+        .panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            min-height: 500px;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fafafa;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 1.2em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header-title {
+            flex: 1;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px;
+            border-radius: 6px;
+        }
+
+        .view-toggle button {
+            padding: 6px 12px;
+            font-size: 12px;
+            background: transparent;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+            box-shadow: none;
+        }
+
+        .view-toggle button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: none;
+        }
+
+        .view-toggle button.active {
+            background: rgba(255, 255, 255, 0.4);
+            font-weight: 600;
+        }
+
+        .paste-button {
+            padding: 6px 12px;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: none;
+            margin-left: 10px;
+        }
+
+        .paste-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .paste-button:active {
+            transform: translateY(0);
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 0;
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100%;
+            min-height: 450px;
+            padding: 20px;
+            border: none;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            background: white;
+        }
+
+        textarea:focus {
+            outline: none;
+        }
+
+        .rich-text-editor {
+            width: 100%;
+            height: 100%;
+            min-height: 450px;
+            padding: 20px;
+            background: white;
+            overflow-y: auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            border: none;
+            outline: none;
+        }
+
+        .rich-text-editor:focus {
+            outline: 2px solid #667eea;
+            outline-offset: -2px;
+        }
+
+        .rich-text-editor:empty:before {
+            content: attr(data-placeholder);
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Styles pour le contenu riche collé */
+        .rich-text-editor h1,
+        .rich-text-editor h2,
+        .rich-text-editor h3,
+        .rich-text-editor h4,
+        .rich-text-editor h5,
+        .rich-text-editor h6 {
+            margin-top: 16px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .rich-text-editor h1 {
+            font-size: 2em;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 8px;
+        }
+
+        .rich-text-editor h2 {
+            font-size: 1.5em;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 6px;
+        }
+
+        .rich-text-editor h3 {
+            font-size: 1.25em;
+        }
+
+        .rich-text-editor p {
+            margin-bottom: 12px;
+        }
+
+        .rich-text-editor ul,
+        .rich-text-editor ol {
+            margin-bottom: 12px;
+            padding-left: 2em;
+        }
+
+        .rich-text-editor li {
+            margin-bottom: 4px;
+        }
+
+        .rich-text-editor strong {
+            font-weight: 600;
+        }
+
+        .rich-text-editor em {
+            font-style: italic;
+        }
+
+        .rich-text-editor code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .rich-text-editor pre {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-bottom: 12px;
+        }
+
+        .rich-text-editor pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .rich-text-editor blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 16px;
+            margin: 12px 0;
+            color: #666;
+            font-style: italic;
+        }
+
+        .rich-text-editor a {
+            color: #667eea;
+            text-decoration: underline;
+        }
+
+        .rich-text-editor table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .rich-text-editor table th,
+        .rich-text-editor table td {
+            border: 1px solid #e0e0e0;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .rich-text-editor table th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+
+        .markdown-preview {
+            display: none;
+            width: 100%;
+            height: 100%;
+            min-height: 450px;
+            padding: 20px;
+            background: white;
+            overflow-y: auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+        }
+
+        .markdown-preview.active {
+            display: block;
+        }
+
+        /* Styles pour le contenu Markdown */
+        .markdown-preview h1 {
+            font-size: 2em;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-top: 24px;
+            margin-bottom: 16px;
+        }
+
+        .markdown-preview h2 {
+            font-size: 1.5em;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 8px;
+            margin-top: 24px;
+            margin-bottom: 16px;
+        }
+
+        .markdown-preview h3 {
+            font-size: 1.25em;
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+
+        .markdown-preview p {
+            margin-bottom: 16px;
+        }
+
+        .markdown-preview ul, .markdown-preview ol {
+            margin-bottom: 16px;
+            padding-left: 2em;
+        }
+
+        .markdown-preview li {
+            margin-bottom: 4px;
+        }
+
+        .markdown-preview code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .markdown-preview pre {
+            background: #f5f5f5;
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-bottom: 16px;
+        }
+
+        .markdown-preview pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .markdown-preview blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 16px;
+            margin: 16px 0;
+            color: #666;
+            font-style: italic;
+        }
+
+        .markdown-preview a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .markdown-preview a:hover {
+            text-decoration: underline;
+        }
+
+        .markdown-preview table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+
+        .markdown-preview table th,
+        .markdown-preview table td {
+            border: 1px solid #e0e0e0;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .markdown-preview table th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+
+        .markdown-preview hr {
+            border: none;
+            border-top: 2px solid #e0e0e0;
+            margin: 24px 0;
+        }
+
+        .markdown-preview img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 12px;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-anonymize {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-deanonymize {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-clear {
+            background: #6c757d;
+            color: white;
+            padding: 15px 25px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            padding: 15px 20px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .entities-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .entities-header {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .add-entity-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+        }
+
+        .add-entity-form input,
+        .add-entity-form select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .add-entity-form input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .add-entity-form input:focus,
+        .add-entity-form select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .add-entity-form select {
+            min-width: 150px;
+        }
+
+        .add-entity-form button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .add-entity-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .entities-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .entity-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+
+        .entity-item:hover {
+            transform: translateX(5px);
+        }
+
+        .entity-item.type-PERSON {
+            border-left-color: #667eea;
+        }
+
+        .entity-item.type-ORG {
+            border-left-color: #f093fb;
+        }
+
+        .entity-item.type-LOC {
+            border-left-color: #4facfe;
+        }
+
+        .entity-item.type-OTHER {
+            border-left-color: #6c757d;
+        }
+
+        .entity-type-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .entity-type-badge.type-PERSON {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .entity-type-badge.type-ORG {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        .entity-type-badge.type-LOC {
+            background: #e0f7fa;
+            color: #00838f;
+        }
+
+        .entity-type-badge.type-OTHER {
+            background: #e0e0e0;
+            color: #424242;
+        }
+
+        .entity-original {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .entity-arrow {
+            color: #999;
+            margin: 5px 0;
+        }
+
+        .entity-anonymous {
+            color: #667eea;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .empty-entities {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-style: italic;
+        }
+
+        @media (max-width: 968px) {
+            .panels {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔒 Anonymiseur de Texte</h1>
+            <p>Protégez vos données personnelles en anonymisant vos textes</p>
+        </div>
+
+        <div class="main-content">
+            <div id="status" class="status"></div>
+
+            <div class="controls">
+                <button class="btn-anonymize" onclick="anonymize()">
+                    🔒 Anonymiser
+                </button>
+                <button class="btn-deanonymize" onclick="deanonymize()">
+                    🔓 Dé-anonymiser
+                </button>
+                <button class="btn-clear" onclick="newMapping()">
+                    🔄 Nouveau mapping
+                </button>
+                <button class="btn-clear" onclick="clearMapping()">
+                    🗑️ Effacer le mapping
+                </button>
+            </div>
+
+            <div class="panels">
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-header-title">📝 Texte Original</span>
+                        <div>
+                            <button class="paste-button" onclick="pasteFromClipboard('originalText')">📋 Coller</button>
+                            <button class="paste-button" onclick="copyToClipboard('originalText')">📄 Copier</button>
+                        </div>
+                    </div>
+                    <div class="panel-content">
+                        <div id="originalText"
+                             class="rich-text-editor"
+                             contenteditable="true"
+                             data-placeholder="Collez ou tapez votre texte ici... Le formatage (gras, italique, titres, listes, etc.) sera conservé.
+
+Exemple:
+Jean Dupont, directeur de TechCorp, a rencontré Marie Martin de DataSoft à Paris pour discuter du nouveau projet."></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-header-title">🔐 Texte Anonymisé</span>
+                        <div>
+                            <button class="paste-button" onclick="pasteFromClipboard('anonymizedText')">📋 Coller</button>
+                            <button class="paste-button" onclick="copyToClipboard('anonymizedText')">📄 Copier</button>
+                        </div>
+                    </div>
+                    <div class="panel-content">
+                        <div id="anonymizedText"
+                             class="rich-text-editor"
+                             contenteditable="true"
+                             data-placeholder="Le texte anonymisé apparaîtra ici avec le même formatage...
+
+Vous pouvez aussi coller directement du texte anonymisé pour le dé-anonymiser."></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="stats" class="stats"></div>
+
+            <div id="entitiesSection" class="entities-section" style="display: none;">
+                <div class="entities-header">
+                    📋 Liste des Entités
+                </div>
+
+                <div class="add-entity-form">
+                    <input type="text" id="entityName" placeholder="Nom de l'entité (ex: Jean Dupont)" />
+                    <select id="entityType">
+                        <option value="PERSON">Personne</option>
+                        <option value="ORG">Entreprise</option>
+                        <option value="LOC">Lieu</option>
+                        <option value="OTHER">Autre</option>
+                    </select>
+                    <button onclick="addEntity()">➕ Ajouter</button>
+                </div>
+
+                <div id="entitiesList" class="entities-list"></div>
+            </div>
+
+            <div id="loading" class="loading">
+                Traitement en cours...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.style.display = 'block';
+
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        // Extraire le texte et le HTML d'un contenteditable
+        function getContent(elementId) {
+            const element = document.getElementById(elementId);
+            return {
+                html: element.innerHTML,
+                text: element.innerText || element.textContent
+            };
+        }
+
+        // Définir le contenu HTML d'un contenteditable
+        function setContent(elementId, html) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = html;
+        }
+
+        // Coller depuis le presse-papier avec formatage
+        async function pasteFromClipboard(elementId) {
+            const element = document.getElementById(elementId);
+
+            try {
+                // Utiliser l'API Clipboard pour lire le contenu
+                const clipboardItems = await navigator.clipboard.read();
+
+                for (const clipboardItem of clipboardItems) {
+                    // Essayer d'abord de lire le HTML
+                    if (clipboardItem.types.includes('text/html')) {
+                        const blob = await clipboardItem.getType('text/html');
+                        let html = await blob.text();
+
+                        // Nettoyer le HTML des styles inline indésirables tout en préservant la structure
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = html;
+
+                        // Supprimer les attributs de style excessifs mais garder la structure
+                        const allElements = tempDiv.querySelectorAll('*');
+                        allElements.forEach(el => {
+                            // Supprimer certains attributs non essentiels
+                            el.removeAttribute('class');
+                            // Garder les styles essentiels comme la couleur, le gras, etc.
+                        });
+
+                        element.innerHTML = tempDiv.innerHTML;
+                        showStatus('✓ Texte collé avec formatage', 'success');
+                        return;
+                    }
+                    // Sinon lire le texte brut
+                    else if (clipboardItem.types.includes('text/plain')) {
+                        const blob = await clipboardItem.getType('text/plain');
+                        const text = await blob.text();
+
+                        // Convertir le texte brut en HTML en préservant les retours à la ligne et espaces
+                        let html = text
+                            .replace(/&/g, '&amp;')
+                            .replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;')
+                            .replace(/\t/g, '&nbsp;&nbsp;&nbsp;&nbsp;') // Tabulation = 4 espaces insécables
+                            .replace(/  /g, ' &nbsp;') // Espaces doubles
+                            .replace(/\n/g, '<br>'); // Retours à la ligne
+
+                        element.innerHTML = html;
+                        showStatus('✓ Texte collé', 'success');
+                        return;
+                    }
+                }
+
+                showStatus('⚠ Rien à coller dans le presse-papier', 'error');
+            } catch (error) {
+                console.error('Erreur lors du collage:', error);
+                showStatus('❌ Erreur: autorisez l\'accès au presse-papier', 'error');
+            }
+        }
+
+        // Copier dans le presse-papier avec formatage
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const content = getContent(elementId);
+
+            if (!content.text.trim()) {
+                showStatus('⚠ Rien à copier', 'error');
+                return;
+            }
+
+            try {
+                // Créer un élément temporaire avec le contenu
+                const tempDiv = document.createElement('div');
+                tempDiv.contentEditable = true;
+                tempDiv.innerHTML = content.html;
+                tempDiv.style.position = 'fixed';
+                tempDiv.style.left = '-9999px';
+                document.body.appendChild(tempDiv);
+
+                // Sélectionner le contenu
+                const range = document.createRange();
+                range.selectNodeContents(tempDiv);
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+
+                // Copier avec la commande native
+                let success = false;
+                try {
+                    success = document.execCommand('copy');
+                } catch (e) {
+                    console.error('execCommand failed:', e);
+                }
+
+                // Nettoyer
+                selection.removeAllRanges();
+                document.body.removeChild(tempDiv);
+
+                if (success) {
+                    showStatus('✓ Texte copié dans le presse-papier avec formatage', 'success');
+                } else {
+                    // Fallback avec l'API moderne
+                    navigator.clipboard.writeText(content.text).then(() => {
+                        showStatus('✓ Texte copié (format texte uniquement)', 'success');
+                    }).catch(() => {
+                        showStatus('❌ Erreur lors de la copie', 'error');
+                    });
+                }
+            } catch (error) {
+                console.error('Erreur lors de la copie:', error);
+                // Dernier fallback
+                try {
+                    navigator.clipboard.writeText(content.text).then(() => {
+                        showStatus('✓ Texte copié (format texte uniquement)', 'success');
+                    }).catch(() => {
+                        showStatus('❌ Erreur lors de la copie', 'error');
+                    });
+                } catch (e) {
+                    showStatus('❌ Erreur lors de la copie', 'error');
+                }
+            }
+        }
+
+        function updateStats(stats) {
+            if (!stats) return;
+
+            const statsDiv = document.getElementById('stats');
+            statsDiv.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-value">${stats.persons || 0}</div>
+                    <div class="stat-label">Personnes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${stats.organizations || 0}</div>
+                    <div class="stat-label">Entreprises</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${stats.locations || 0}</div>
+                    <div class="stat-label">Lieux</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${stats.total || 0}</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            `;
+        }
+
+        async function anonymize(forceNew = false) {
+            const content = getContent('originalText');
+
+            if (!content.text.trim()) {
+                showStatus('Veuillez entrer un texte à anonymiser', 'error');
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                const response = await fetch('/anonymize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: content.text,
+                        html: content.html,
+                        force_new: forceNew
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    setContent('anonymizedText', data.anonymized_html || data.anonymized_text);
+                    updateStats(data.stats);
+                    loadEntities(); // Recharger la liste des entités
+                    if (forceNew) {
+                        showStatus(`✓ Nouveau mapping créé et texte anonymisé! (${data.stats.total} entités détectées)`, 'success');
+                    } else {
+                        showStatus(`✓ Texte anonymisé avec succès! (${data.stats.total} entités détectées)`, 'success');
+                    }
+                } else {
+                    showStatus('Erreur: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Erreur de connexion au serveur', 'error');
+                console.error(error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function newMapping() {
+            if (!confirm('Créer un nouveau mapping ? Les entités actuelles seront perdues.')) {
+                return;
+            }
+
+            const content = getContent('originalText');
+
+            if (!content.text.trim()) {
+                showStatus('Veuillez entrer un texte à anonymiser', 'error');
+                return;
+            }
+
+            await anonymize(true);
+        }
+
+        async function deanonymize() {
+            const content = getContent('anonymizedText');
+
+            if (!content.text.trim()) {
+                showStatus('Veuillez entrer un texte à dé-anonymiser', 'error');
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                const response = await fetch('/deanonymize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: content.text,
+                        html: content.html
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    setContent('originalText', data.original_html || data.original_text);
+                    showStatus('✓ Texte dé-anonymisé avec succès!', 'success');
+                } else {
+                    showStatus('Erreur: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Erreur de connexion au serveur', 'error');
+                console.error(error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function clearMapping() {
+            if (!confirm('Êtes-vous sûr de vouloir effacer le mapping actuel?')) {
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                const response = await fetch('/clear', {
+                    method: 'POST',
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('stats').innerHTML = '';
+                    document.getElementById('entitiesSection').style.display = 'none';
+                    showStatus('✓ Mapping effacé avec succès!', 'success');
+                } else {
+                    showStatus('Erreur: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Erreur de connexion au serveur', 'error');
+                console.error(error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function loadEntities() {
+            try {
+                const response = await fetch('/get_entities');
+                const data = await response.json();
+
+                if (data.success) {
+                    updateEntitiesList(data.entities);
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement des entités:', error);
+            }
+        }
+
+        function updateEntitiesList(entities) {
+            const entitiesList = document.getElementById('entitiesList');
+            const entitiesSection = document.getElementById('entitiesSection');
+
+            if (!entities || entities.length === 0) {
+                entitiesList.innerHTML = '<div class="empty-entities">Aucune entité pour le moment. Anonymisez un texte ou ajoutez des entités manuellement.</div>';
+                entitiesSection.style.display = 'none';
+                return;
+            }
+
+            entitiesSection.style.display = 'block';
+
+            const typeLabels = {
+                'PERSON': 'Personne',
+                'ORG': 'Entreprise',
+                'LOC': 'Lieu',
+                'OTHER': 'Autre'
+            };
+
+            entitiesList.innerHTML = entities.map(entity => `
+                <div class="entity-item type-${entity.type}">
+                    <span class="entity-type-badge type-${entity.type}">
+                        ${typeLabels[entity.type] || entity.type}
+                    </span>
+                    <div class="entity-original">${entity.original}</div>
+                    <div class="entity-arrow">↓</div>
+                    <div class="entity-anonymous">${entity.anonymous}</div>
+                </div>
+            `).join('');
+        }
+
+        async function addEntity() {
+            const entityName = document.getElementById('entityName').value.trim();
+            const entityType = document.getElementById('entityType').value;
+
+            if (!entityName) {
+                showStatus('Veuillez entrer un nom d\'entité', 'error');
+                return;
+            }
+
+            showLoading(true);
+
+            try {
+                const response = await fetch('/add_entity', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        original: entityName,
+                        type: entityType
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('entityName').value = '';
+                    await loadEntities();
+                    await loadStatus();
+                    showStatus(`✓ Entité "${data.original}" ajoutée: ${data.anonymous}`, 'success');
+                } else {
+                    showStatus('Erreur: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Erreur de connexion au serveur', 'error');
+                console.error(error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Charger le statut au démarrage
+        async function loadStatus() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+
+                if (data.has_mapping && data.stats) {
+                    updateStats(data.stats);
+                    await loadEntities();
+                    showStatus('Mapping existant chargé', 'info');
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement du statut:', error);
+            }
+        }
+
+        // Permettre la soumission avec Enter sur le champ de saisie
+        document.addEventListener('DOMContentLoaded', function() {
+            const entityNameInput = document.getElementById('entityName');
+            entityNameInput.addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    addEntity();
+                }
+            });
+        });
+
+        // Charger le statut au chargement de la page
+        window.addEventListener('load', loadStatus);
+    </script>
+</body>
+</html>

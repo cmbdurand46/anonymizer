@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install flask)",
+      "Bash(python web_app.py:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
